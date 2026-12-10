@@ -61,3 +61,21 @@ def sample_order():
         "total_value": 87799.5,
         "actual_delivery": "2025-01-20T10:19:00"
     }
+
+
+@pytest.fixture(autouse=True)
+def reset_mutable_state():
+    """Restore the in-memory lists that POST/PATCH/DELETE endpoints mutate.
+
+    main.py and mock_data.py share the same list objects, so we restore them in place
+    (slice assignment) instead of rebinding, otherwise the app would keep the old list.
+    """
+    import mock_data
+
+    snapshots = {
+        name: [dict(item) for item in getattr(mock_data, name)]
+        for name in ("purchase_orders", "tasks")
+    }
+    yield
+    for name, snapshot in snapshots.items():
+        getattr(mock_data, name)[:] = snapshot

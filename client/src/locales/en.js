@@ -4,8 +4,14 @@ export default {
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
+    restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
+    toggleMenu: 'Toggle navigation',
+    mainNavigation: 'Main navigation',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -55,6 +61,8 @@ export default {
       daysDelayed: 'Days Delayed',
       priority: 'Priority',
       unitsShort: 'units short',
+      createPO: 'Create PO',
+      viewPO: 'View PO',
       days: 'days'
     },
     topProducts: {
@@ -112,6 +120,28 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      subtitle: 'Supplier orders placed from Restocking and shortage POs. The page filters do not apply to these orders.',
+      empty: 'No supplier orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      poId: 'PO',
+      source: 'Source',
+      sourceRestock: 'Restocking',
+      sourceBacklog: 'Shortage PO',
+      items: 'Items',
+      moreItems: '+{count} more',
+      supplier: 'Supplier',
+      multipleSuppliers: 'Multiple suppliers',
+      totalCost: 'Total Cost',
+      created: 'Created',
+      leadTime: 'Lead Time',
+      leadTimeDayOne: '{days} day',
+      leadTimeDays: '{days} days',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      statusPending: 'Pending'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -128,6 +158,85 @@ export default {
       actualDelivery: 'Actual Delivery'
     }
   },
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a supplier order from demand forecasts within a budget',
+    budget: 'Budget',
+    budgetSlider: 'Restocking budget',
+    budgetInput: 'Budget (USD)',
+    budgetHint: 'Budgets above {amount} buy nothing more: that covers every forecast gap.',
+    recalcNote: 'Changing the budget recalculates the recommendation. Your quantity edits will be replaced.',
+    recommendations: 'Recommendations',
+    loadError: 'Failed to load recommendations',
+    empty: 'No items are recommended. Increase the budget to see restocking suggestions.',
+    table: {
+      select: 'Select',
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      gap: 'Forecast Gap',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      leadTime: 'Lead Time',
+      lineTotal: 'Line Total'
+    },
+    dayOne: '{days} day',
+    days: '{days} days',
+    orderTotal: 'Order Total',
+    remaining: 'Remaining',
+    longestLeadTime: 'Longest Lead Time',
+    overBudget: 'The order total exceeds the budget. Reduce quantities or deselect items.',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderFailed: 'Failed to place the order',
+    confirmation: {
+      title: 'Order placed',
+      poId: 'Purchase Order',
+      total: 'Total',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery',
+      viewOrders: 'View under Submitted Orders'
+    }
+  },
+
+  // Purchase orders
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    orderId: 'Order ID',
+    sku: 'SKU',
+    itemName: 'Item',
+    shortage: 'Shortage',
+    units: '{count} units',
+    supplierName: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    expectedDelivery: 'Expected Delivery Date',
+    notes: 'Notes (optional)',
+    total: 'Total',
+    submit: 'Create PO',
+    submitting: 'Creating...',
+    cancel: 'Cancel',
+    close: 'Close',
+    createFailed: 'Failed to create the purchase order',
+    loadFailed: 'Failed to load the purchase order',
+    poId: 'PO',
+    status: 'Status',
+    statusPending: 'Pending',
+    supplier: 'Supplier',
+    multipleSuppliers: 'Multiple suppliers',
+    created: 'Created',
+    leadTime: 'Lead Time',
+    leadTimeDayOne: '{days} day',
+    unitCostUsd: 'Unit Cost (USD)',
+    leadTimeDays: '{days} days',
+    lineItems: 'Line Items',
+    lineTotal: 'Line Total',
+    notesTitle: 'Notes',
+    noNotes: 'None'
+  },
+
 
   // Finance/Spending
   finance: {
@@ -195,7 +304,8 @@ export default {
     category: 'Category',
     orderStatus: 'Order Status',
     all: 'All',
-    allMonths: 'All Months'
+    allMonths: 'All Months',
+    resetAll: 'Reset all filters'
   },
 
   // Statuses

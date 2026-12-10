@@ -4,8 +4,14 @@ export default {
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
+    restocking: '補充発注',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    toggleMenu: 'メニューを切り替え',
+    mainNavigation: 'メインナビゲーション',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -55,6 +61,8 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
+      createPO: '発注書作成',
+      viewPO: '発注書を表示',
       days: '日'
     },
     topProducts: {
@@ -112,6 +120,28 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: {
+      title: '発注済み注文',
+      subtitle: '補充発注画面と不足分の発注書から仕入先に出した注文です。ページのフィルターは適用されません。',
+      empty: '発注済みの仕入先注文はまだありません。',
+      loadError: '発注済み注文の読み込みに失敗しました',
+      poId: '発注書',
+      source: '発注元',
+      sourceRestock: '補充発注',
+      sourceBacklog: '不足分発注書',
+      items: '品目',
+      moreItems: '他{count}件',
+      supplier: '仕入先',
+      multipleSuppliers: '複数の仕入先',
+      totalCost: '合計金額',
+      created: '作成日',
+      leadTime: 'リードタイム',
+      leadTimeDayOne: '{days}日',
+      leadTimeDays: '{days}日',
+      expectedDelivery: '納品予定日',
+      status: 'ステータス',
+      statusPending: '保留中'
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -128,6 +158,85 @@ export default {
       actualDelivery: '実際の配達日'
     }
   },
+  // 補充発注
+  restocking: {
+    title: '補充発注',
+    description: '需要予測に基づき、予算内で仕入先への発注を計画します',
+    budget: '予算',
+    budgetSlider: '補充発注の予算',
+    budgetInput: '予算（USD）',
+    budgetHint: '{amount}を超える予算では追加で購入できるものはありません。すべての予測不足分を満たせます。',
+    recalcNote: '予算を変更すると推奨内容が再計算されます。編集した数量は置き換えられます。',
+    recommendations: '推奨品目',
+    loadError: '推奨品目の読み込みに失敗しました',
+    empty: '推奨品目はありません。予算を増やすと補充の提案が表示されます。',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      item: '品目',
+      trend: '傾向',
+      gap: '予測不足',
+      quantity: '数量',
+      unitCost: '単価',
+      leadTime: 'リードタイム',
+      lineTotal: '小計'
+    },
+    dayOne: '{days}日',
+    days: '{days}日',
+    orderTotal: '注文合計',
+    remaining: '残り予算',
+    longestLeadTime: '最長リードタイム',
+    overBudget: '注文合計が予算を超えています。数量を減らすか、品目の選択を外してください。',
+    placeOrder: '注文する',
+    placing: '注文中...',
+    orderFailed: '注文に失敗しました',
+    confirmation: {
+      title: '注文を送信しました',
+      poId: '発注書',
+      total: '合計',
+      leadTime: 'リードタイム',
+      expectedDelivery: '納品予定日',
+      viewOrders: '発注済み注文で確認'
+    }
+  },
+
+  // 発注書
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    orderId: '注文ID',
+    sku: 'SKU',
+    itemName: '品目',
+    shortage: '不足数',
+    units: '{count}個',
+    supplierName: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    expectedDelivery: '納品予定日',
+    notes: '備考（任意）',
+    total: '合計',
+    submit: '発注書作成',
+    submitting: '作成中...',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    createFailed: '発注書の作成に失敗しました',
+    loadFailed: '発注書の読み込みに失敗しました',
+    poId: '発注書',
+    status: 'ステータス',
+    statusPending: '保留中',
+    supplier: '仕入先',
+    multipleSuppliers: '複数の仕入先',
+    created: '作成日',
+    leadTime: 'リードタイム',
+    leadTimeDayOne: '{days}日',
+    unitCostUsd: '単価（USD）',
+    leadTimeDays: '{days}日',
+    lineItems: '明細',
+    lineTotal: '小計',
+    notesTitle: '備考',
+    noNotes: 'なし'
+  },
+
 
   // Finance/Spending
   finance: {
@@ -195,7 +304,8 @@ export default {
     category: 'カテゴリ',
     orderStatus: '注文ステータス',
     all: 'すべて',
-    allMonths: 'すべての月'
+    allMonths: 'すべての月',
+    resetAll: 'すべてのフィルターをリセット'
   },
 
   // Statuses
