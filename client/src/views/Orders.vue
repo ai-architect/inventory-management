@@ -5,6 +5,58 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <!-- Submitted supplier orders: independent of the customer-order loading/error state and filters -->
+    <div class="card">
+      <div class="card-header po-card-header">
+        <div>
+          <h3 class="card-title">{{ t('orders.submittedOrders.title') }} ({{ purchaseOrders.length }})</h3>
+          <p class="card-subtitle">{{ t('orders.submittedOrders.subtitle') }}</p>
+        </div>
+      </div>
+      <div v-if="poLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="poError" class="error">{{ poError }}</div>
+      <div v-else-if="purchaseOrders.length === 0" class="empty-state">{{ t('orders.submittedOrders.empty') }}</div>
+      <div v-else class="table-container">
+        <table class="po-table">
+          <thead>
+            <tr>
+              <th>{{ t('orders.submittedOrders.poId') }}</th>
+              <th>{{ t('orders.submittedOrders.source') }}</th>
+              <th>{{ t('orders.submittedOrders.items') }}</th>
+              <th>{{ t('orders.submittedOrders.supplier') }}</th>
+              <th>{{ t('orders.submittedOrders.totalCost') }}</th>
+              <th>{{ t('orders.submittedOrders.created') }}</th>
+              <th>{{ t('orders.submittedOrders.leadTime') }}</th>
+              <th>{{ t('orders.submittedOrders.expectedDelivery') }}</th>
+              <th>{{ t('orders.submittedOrders.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="po in purchaseOrders" :key="po.id">
+              <td class="po-id"><strong>{{ po.id }}</strong></td>
+              <td>{{ po.source === 'restock' ? t('orders.submittedOrders.sourceRestock') : t('orders.submittedOrders.sourceBacklog') }}</td>
+              <td :title="poItemsTitle(po)">
+                <span v-if="po.items.length">{{ translateProductName(po.items[0].item_name) }}</span>
+                <span v-if="po.items.length > 1" class="more-items">
+                  {{ t('orders.submittedOrders.moreItems', { count: po.items.length - 1 }) }}
+                </span>
+              </td>
+              <td>{{ po.supplier_name || t('orders.submittedOrders.multipleSuppliers') }}</td>
+              <td><strong>{{ formatMoney(po.total_cost) }}</strong></td>
+              <td>{{ formatDate(po.created_date) }}</td>
+              <td>{{ t(po.lead_time_days === 1 ? 'orders.submittedOrders.leadTimeDayOne' : 'orders.submittedOrders.leadTimeDays', { days: po.lead_time_days }) }}</td>
+              <td>{{ formatDate(po.expected_delivery_date) }}</td>
+              <td>
+                <span :class="['badge', po.status === 'pending' ? 'warning' : 'info']">
+                  {{ po.status === 'pending' ? t('orders.submittedOrders.statusPending') : po.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,6 +135,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +148,31 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Submitted supplier orders have their own state so a failure here doesn't hide customer orders
+    const purchaseOrders = ref([])
+    const poLoading = ref(true)
+    const poError = ref(null)
+
+    const loadPurchaseOrders = async () => {
+      try {
+        poLoading.value = true
+        poError.value = null
+        purchaseOrders.value = await api.getPurchaseOrders()
+      } catch (err) {
+        poError.value = t('orders.submittedOrders.loadError')
+        console.error('Failed to load purchase orders:', err)
+      } finally {
+        poLoading.value = false
+      }
+    }
+
+    const formatMoney = (amount) => formatCurrencyWithDecimals(amount, currentCurrency.value, 2)
+
+    // Tooltip listing every line as "SKU - name x qty"
+    const poItemsTitle = (po) => po.items
+      .map(i => `${i.item_sku} - ${translateProductName(i.item_name)} x ${i.quantity}`)
+      .join('\n')
 
     // Use shared filters
     const {
@@ -144,16 +222,23 @@ export default {
     }
 
     const formatDate = (dateString) => {
+      if (!dateString) return 'N/A'
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      // Date-only strings parse as UTC; add a time part to keep the calendar day in local time
+      const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(dateString) ? `${dateString}T00:00:00` : dateString)
+      if (isNaN(date.getTime())) return 'N/A'
+      return date.toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadPurchaseOrders()
+    })
 
     return {
       t,
@@ -163,6 +248,11 @@ export default {
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      purchaseOrders,
+      poLoading,
+      poError,
+      formatMoney,
+      poItemsTitle,
       currencySymbol,
       translateProductName,
       translateCustomerName
@@ -178,29 +268,38 @@ export default {
   width: 100%;
 }
 
-/* Column widths */
-.col-order-number {
-  width: 130px;
+/* Column widths (table geometry, intentionally fixed px) */
+.col-order-number { width: 130px; }
+.col-customer { width: 180px; }
+.col-items { width: 200px; }
+.col-status { width: 130px; }
+.col-date { width: 140px; }
+.col-value { width: 120px; }
+
+.card-subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
-.col-customer {
-  width: 180px;
+.empty-state {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
-.col-items {
-  width: 200px;
+.more-items {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
-.col-status {
-  width: 130px;
+.po-table td {
+  vertical-align: top;
 }
 
-.col-date {
-  width: 140px;
-}
-
-.col-value {
-  width: 120px;
+.po-id {
+  white-space: nowrap;
 }
 
 /* Items details styling */
@@ -210,7 +309,7 @@ export default {
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--color-primary);
   font-weight: 500;
   list-style: none;
   user-select: none;
@@ -224,8 +323,8 @@ export default {
 .items-summary::before {
   content: '▶';
   display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
+  margin-right: var(--space-2);
+  font-size: var(--text-xs);
   transition: transform 0.2s;
 }
 
@@ -234,7 +333,6 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
   text-decoration: underline;
 }
 
@@ -243,12 +341,12 @@ export default {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
+  margin-top: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-3);
   z-index: 10;
   min-width: 300px;
   max-width: 400px;
@@ -257,9 +355,9 @@ export default {
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-hover);
 }
 
 .item-entry:last-child {
@@ -267,13 +365,13 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
+  font-size: var(--text-base);
   font-weight: 500;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 </style>
